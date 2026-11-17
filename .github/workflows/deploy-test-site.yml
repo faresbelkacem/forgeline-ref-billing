@@ -1,0 +1,30 @@
+# Deploys the main branch to the test site. The job names the GitHub environment
+# `test_site`, so GitHub records a deployment for the commit.
+name: deploy-test-site
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  deployments: write
+jobs:
+  deploy:
+    runs-on: [self-hosted, forgeline-guest]
+    environment: test_site
+    concurrency: deploy-test-site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Deploy
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        run: docker compose -f compose.test-site.yaml up -d --build
+      - name: Wait for health and check the release
+        run: |
+          for i in $(seq 1 30); do
+            out=$(curl -fsS http://127.0.0.1:8210/health 2>/dev/null) && break
+            sleep 2
+          done
+          echo "$out"
+          echo "$out" | grep -q "${{ github.sha }}"

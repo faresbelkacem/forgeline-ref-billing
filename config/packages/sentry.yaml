@@ -1,0 +1,8 @@
+# The DSN is read from the environment. An empty DSN turns the SDK off.
+# Every event carries environment and release (the commit SHA of the deployed build).
+sentry:
+    dsn: '%env(default::SENTRY_DSN)%'
+    options:
+        environment: '%env(SENTRY_ENVIRONMENT)%'
+        release: '%env(SENTRY_RELEASE)%'
+        send_default_pii: false

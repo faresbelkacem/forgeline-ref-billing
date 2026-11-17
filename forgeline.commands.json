@@ -1,0 +1,6 @@
+{
+    "setup": ["composer", "install"],
+    "test": ["vendor/bin/phpunit"],
+    "lint": ["vendor/bin/php-cs-fixer", "check"],
+    "start": ["php", "-S", "0.0.0.0:8000", "-t", "public"]
+}

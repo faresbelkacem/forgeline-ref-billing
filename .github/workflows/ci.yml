@@ -1,0 +1,25 @@
+# Pipeline for pull requests, including forgeline/* branches.
+# Read-only, no secrets: nothing here uses ${{ secrets.* }} or a repository variable.
+name: ci
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: [self-hosted, forgeline-guest]
+    timeout-minutes: 20
+    container:
+      image: php:8.5-cli
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Tools
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends git unzip
+          php -r "copy('https://getcomposer.org/installer', '/tmp/cs.php');" && php /tmp/cs.php --install-dir=/usr/local/bin --filename=composer
+      - run: composer install --no-interaction
+      - run: vendor/bin/phpunit
+      - run: vendor/bin/php-cs-fixer check

@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% block title %}Invoice history - {{ customer }}{% endblock %}
+{% block body %}
+<h1>Invoice history</h1>
+<p>Customer: <strong>{{ customer }}</strong></p>
+{% for invoice in invoices %}
+<section class="invoice" data-number="{{ invoice.number }}">
+    <h2>{{ invoice.number }} - {{ (invoice.amount_cents / 100)|number_format(2) }} {{ invoice.currency }}
+        <small>({{ invoice.status }}, issued {{ invoice.issued_on }})</small></h2>
+    <table>
+        <thead><tr><th>Attempted</th><th>Amount</th><th>Result</th></tr></thead>
+        <tbody>
+        {% for payment in invoice.payments %}
+            <tr class="payment payment-{{ payment.status }}">
+                <td>{{ payment.attempted_at }}</td>
+                <td>{{ (payment.amount_cents / 100)|number_format(2) }}</td>
+                <td>{% if payment.status == 'failed' %}Failed: {{ payment.failure_reason }}{% else %}Paid{% endif %}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3">No payment yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% else %}
+<p>No invoices.</p>
+{% endfor %}
+{% endblock %}

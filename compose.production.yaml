@@ -1,0 +1,31 @@
+# Demonstration production of the billing reference repository. Deployed from tag
+# forgeline-release-*. Separate network, volume and port from the test site.
+# Usage: COMMIT_SHA=<sha> docker compose -f compose.production.yaml up -d --build
+name: forgeline-e0s10-billing-production
+services:
+  app:
+    container_name: forgeline-e0s10-billing-production-app
+    build:
+      context: .
+      args:
+        COMMIT_SHA: ${COMMIT_SHA:?set COMMIT_SHA}
+    image: forgeline-e0s10-billing:production-${COMMIT_SHA}
+    restart: unless-stopped
+    environment:
+      SENTRY_ENVIRONMENT: production
+      SENTRY_RELEASE: ${COMMIT_SHA}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET}
+      APP_BANNER: "Demonstration production environment. Not real customers, not real money."
+      DATABASE_URL: "sqlite:////app/var/data/billing.db"
+    ports:
+      - "127.0.0.1:${PRODUCTION_PORT:-8211}:8000"
+    volumes:
+      - data:/app/var/data
+    networks: [net]
+volumes:
+  data:
+    name: forgeline-e0s10-billing-production-data
+networks:
+  net:
+    name: forgeline-e0s10-billing-production-net

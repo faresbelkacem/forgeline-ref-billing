@@ -1,0 +1,31 @@
+# Test site of the billing reference repository. Deployed from the main branch.
+# Runs on daemon `sites` in the guest, on its own network and port.
+# Usage: COMMIT_SHA=<sha> docker compose -f compose.test-site.yaml up -d --build
+name: forgeline-e0s10-billing-test
+services:
+  app:
+    container_name: forgeline-e0s10-billing-test-app
+    build:
+      context: .
+      args:
+        COMMIT_SHA: ${COMMIT_SHA:?set COMMIT_SHA}
+    image: forgeline-e0s10-billing:test-${COMMIT_SHA}
+    restart: unless-stopped
+    environment:
+      SENTRY_ENVIRONMENT: test_site
+      SENTRY_RELEASE: ${COMMIT_SHA}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      APP_SECRET: ${APP_SECRET:-forgeline-test-site-not-a-secret}
+      APP_BANNER: "Test site of the billing reference repository"
+      DATABASE_URL: "sqlite:////app/var/data/billing.db"
+    ports:
+      - "127.0.0.1:${TEST_SITE_PORT:-8210}:8000"
+    volumes:
+      - data:/app/var/data
+    networks: [net]
+volumes:
+  data:
+    name: forgeline-e0s10-billing-test-data
+networks:
+  net:
+    name: forgeline-e0s10-billing-test-net
