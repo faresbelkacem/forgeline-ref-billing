@@ -18,8 +18,10 @@ jobs:
           persist-credentials: false
       - name: Tools
         run: |
-          apt-get update && apt-get install -y --no-install-recommends git unzip
-          php -r "copy('https://getcomposer.org/installer', '/tmp/cs.php');" && php /tmp/cs.php --install-dir=/usr/local/bin --filename=composer
+          apt-get update && apt-get install -y --no-install-recommends git unzip curl ca-certificates
+          # curl, not PHP's copy(): on the guest runner every call leaves through the egress proxy named by https_proxy,
+          # which curl honours and PHP's stream wrappers do not (G30, found on E15.S7's real run).
+          curl -fsSL https://getcomposer.org/installer -o /tmp/cs.php && php /tmp/cs.php --install-dir=/usr/local/bin --filename=composer
       - run: composer install --no-interaction
       - run: vendor/bin/phpunit
       - run: vendor/bin/php-cs-fixer check
