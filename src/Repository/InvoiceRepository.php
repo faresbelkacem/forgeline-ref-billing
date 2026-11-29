@@ -14,12 +14,12 @@ final class InvoiceRepository
      * Invoice history of one customer, newest first, each invoice with all its payments
      * (succeeded and failed) in the order they were attempted.
      *
-     * @return list<array{id:int,number:string,amount_cents:int,currency:string,issued_on:string,status:string,payments:list<array<string,mixed>>}>
+     * @return list<array{id:int,number:string,amount_cents:int,currency:string,issued_on:string,note:string|null,status:string,payments:list<array<string,mixed>>}>
      */
     public function historyFor(string $customer): array
     {
         $invoices = $this->db->fetchAllAssociative(
-            'SELECT id, number, amount_cents, currency, issued_on FROM invoices WHERE customer = :c ORDER BY issued_on DESC, id DESC',
+            'SELECT id, number, amount_cents, currency, issued_on, note FROM invoices WHERE customer = :c ORDER BY issued_on DESC, id DESC',
             ['c' => $customer],
         );
 
@@ -40,7 +40,7 @@ final class InvoiceRepository
         return $invoices;
     }
 
-    public function addInvoice(string $number, string $customer, int $amountCents, string $currency, string $issuedOn): int
+    public function addInvoice(string $number, string $customer, int $amountCents, string $currency, string $issuedOn, ?string $note = null): int
     {
         $this->db->insert('invoices', [
             'number' => $number,
@@ -48,9 +48,18 @@ final class InvoiceRepository
             'amount_cents' => $amountCents,
             'currency' => $currency,
             'issued_on' => $issuedOn,
+            'note' => $note,
         ]);
 
         return (int) $this->db->lastInsertId();
+    }
+
+    public function addNoteIfMissing(string $number, string $note): void
+    {
+        $this->db->executeStatement(
+            'UPDATE invoices SET note = :note WHERE number = :number AND note IS NULL',
+            ['note' => $note, 'number' => $number],
+        );
     }
 
     public function addPayment(int $invoiceId, int $amountCents, string $status, ?string $failureReason, string $attemptedAt): void

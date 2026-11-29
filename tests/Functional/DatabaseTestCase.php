@@ -16,12 +16,19 @@ abstract class DatabaseTestCase extends WebTestCase
         if (is_file($file)) {
             unlink($file);
         }
+        $this->runConsoleCommand('doctrine:migrations:migrate', ['--no-interaction' => true]);
+        $this->runConsoleCommand('app:seed');
+    }
+
+    protected function runConsoleCommand(string $command, array $parameters = []): string
+    {
         $app = new Application(self::$kernel);
         $app->setAutoExit(false);
-        foreach ([['doctrine:migrations:migrate', '--no-interaction' => true], ['app:seed']] as $args) {
-            $out = new BufferedOutput();
-            $code = $app->run(new ArrayInput(['command' => array_shift($args)] + $args), $out);
-            self::assertSame(0, $code, $out->fetch());
-        }
+        $out = new BufferedOutput();
+        $code = $app->run(new ArrayInput(['command' => $command] + $parameters), $out);
+        $text = $out->fetch();
+        self::assertSame(0, $code, $text);
+
+        return $text;
     }
 }

@@ -7,6 +7,7 @@
 <section class="invoice" data-number="{{ invoice.number }}">
     <h2>{{ invoice.number }} - {{ (invoice.amount_cents / 100)|number_format(2) }} {{ invoice.currency }}
         <small>({{ invoice.status }}, issued {{ invoice.issued_on }})</small></h2>
+    {% if invoice.note %}<p class="invoice-note">Note: {{ invoice.note }}</p>{% endif %}
     <table>
         <thead><tr><th>Attempted</th><th>Amount</th><th>Result</th></tr></thead>
         <tbody>
