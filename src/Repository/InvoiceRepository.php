@@ -14,12 +14,12 @@ final class InvoiceRepository
      * Invoice history of one customer, newest first, each invoice with all its payments
      * (succeeded and failed) in the order they were attempted.
      *
-     * @return list<array{id:int,number:string,amount_cents:int,currency:string,issued_on:string,status:string,payments:list<array<string,mixed>>}>
+     * @return list<array{id:int,number:string,amount_cents:int,currency:string,issued_on:string,note:?string,status:string,payments:list<array<string,mixed>>}>
      */
     public function historyFor(string $customer): array
     {
         $invoices = $this->db->fetchAllAssociative(
-            'SELECT id, number, amount_cents, currency, issued_on FROM invoices WHERE customer = :c ORDER BY issued_on DESC, id DESC',
+            'SELECT id, number, amount_cents, currency, issued_on, note FROM invoices WHERE customer = :c ORDER BY issued_on DESC, id DESC',
             ['c' => $customer],
         );
 
