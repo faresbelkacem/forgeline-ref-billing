@@ -22,8 +22,10 @@ jobs:
         run: docker compose -f compose.test-site.yaml up -d --build
       - name: Wait for health and check the release
         run: |
+          # Ask from inside the app's own container: on the guest the runner is a container of its own, and the port the
+          # site publishes on 127.0.0.1 is not reachable from it (G32, found on E15.S7's real run).
           for i in $(seq 1 30); do
-            out=$(curl -fsS http://127.0.0.1:8210/health 2>/dev/null) && break
+            out=$(docker exec forgeline-e0s10-billing-test-app php -r 'echo file_get_contents("http://127.0.0.1:8000/health");' 2>/dev/null) && break
             sleep 2
           done
           echo "$out"
