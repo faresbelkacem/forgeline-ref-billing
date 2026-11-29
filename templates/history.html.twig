@@ -8,6 +8,7 @@
     <h2>{{ invoice.number }} - {{ (invoice.amount_cents / 100)|number_format(2) }} {{ invoice.currency }}
         <small>({{ invoice.status }}, issued {{ invoice.issued_on }})</small></h2>
     {% if invoice.note %}<p class="invoice-note">Note: {{ invoice.note }}</p>{% endif %}
+    {% if invoice.purchase_order_number %}<p class="invoice-purchase-order-number">PO number: {{ invoice.purchase_order_number }}</p>{% endif %}
     <table>
         <thead><tr><th>Attempted</th><th>Amount</th><th>Result</th></tr></thead>
         <tbody>
